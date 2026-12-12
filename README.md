@@ -18,7 +18,7 @@
 7. [Installation & Project Setup Guide](#-installation--project-setup-guide)
 8. [Test Credentials](#-test-credentials)
 9. [RESTful API Documentation](#-restful-api-documentation)
-10. [Screenshots](#screenshots)
+10. [Screenshots](#Screenshots)
 
 ---
 
