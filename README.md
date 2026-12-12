@@ -18,6 +18,7 @@
 7. [Installation & Project Setup Guide](#-installation--project-setup-guide)
 8. [Test Credentials](#-test-credentials)
 9. [RESTful API Documentation](#-restful-api-documentation)
+10. [Screenshots](#-screenshots)
 
 ---
 
@@ -37,6 +38,16 @@ The system implements a complete role-based aviation booking workflow:
 * **MyBookings & Ticket Cancellation:** Users can inspect every detail of their reservations—including payment receipts, gateway IDs, and flight schedules—and cancel confirmed tickets in real time.
   
 * **Admin Control Center:** Administrators can audit all users, filter pending/rejected accounts, approve or reject registrations with SMTP email alerts, and inspect or update `arrival_time` and `flight_status` across booked flights.
+
+---
+
+## Demo Videos
+
+1. **End-to-End User Flow (Registration, Approval, Flight Search, Mock Razorpay Booking & Cancellation)**
+   * User view: `[screenshot/userview.mp4](screenshot/userview.mp4)`
+
+2. **Admin & System Management Flow (User Approval, Booked Flights & Status/Arrival Updates)**
+   * Admin view: `[screenshots/adminview.mp4](screenshots/adminview.mp4)`
 
 ---
 
@@ -477,4 +488,29 @@ GET /api/flights/search/?from_airport=COK&to_airport=DEL&date=2026-12-15
 ## Development & AI Assistance
 
 Google Gemini was utilized as a pair-programming assistant during the development of this project—specifically for UI styling (Login/Registration pages), drafting boilerplate code, troubleshooting environment/SSL issues, and structuring documentation. Third-party integrations (APILayer AviationStack), designes, reviewes, and verified manually.
+
+## Screenshots (9)
+
+### 1. Index Page
+![Index Page](screenshots/index.png)
+
+### 2. Login Page
+![Login Page](screenshots/login.png)
+
+### 3. Admin User Approval Panel
+![Admin User Approval Panel](screenshots/pendingusers.png)
+
+### 4. Flight Search (APILayer AviationStack)
+![Flight Search](screenshots/FlightlistAPI.png)
+
+### 5. Booking Flight
+![Flight Selection](screenshots/mybookings.png)
+
+### 6. Booking Window
+![Mock Razorpay Payment](screenshots/book_pay.png)
+
+### 7. Admin Flight Managements
+![My Bookings](screenshots/flightsmanage.png)
+
+---
 
