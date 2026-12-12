@@ -23,14 +23,19 @@
 
 ## 🚀 Project Overview & Architecture
 
-**SkyBook (AirBooking)** is a full-stack flight search, reservation, and administration platform built with **Django / Django REST Framework (DRF)** on the backend and **React (Vite + React Router + Axios)** on the frontend.
+**SkyBook (AirBooking)** is a full-stack flight search, reservation, and administration platform built with **Django / Django REST Framework (DRF)** on the backend and **React (Vite + React Router)** on the frontend.
 
 The system implements a complete role-based aviation booking workflow:
 * **Custom User Model & Admin Approval Gate:** Newly registered users start with `approval_status = "PENDING"` and cannot access protected endpoints or sign in until an administrator reviews and approves their account (triggering an automated email notification).
+  
 * **JWT Authentication with Auto-Refresh:** Powered by `djangorestframework-simplejwt` with an Axios request/response interceptor on the React frontend that transparently refreshes expired access tokens via `/api/auth/token/refresh/`.
+  
 * **Live Flight Search via AviationStack (APILayer):** Integrates directly with the **APILayer AviationStack API** to fetch live/scheduled flight routes, airline names, flight codes, airport IATA codes, departure/arrival timestamps, and flight statuses.
+  
 * **Mock Razorpay Payment Engine:** Simulates a complete 3-step payment gateway lifecycle (`create_order` $\rightarrow$ `pay` $\rightarrow$ cryptographic `verify` signature check) before persisting immutable flight snapshots (`BookedFlight`) and confirmed reservations (`Booking`).
+  
 * **MyBookings & Ticket Cancellation:** Users can inspect every detail of their reservations—including payment receipts, gateway IDs, and flight schedules—and cancel confirmed tickets in real time.
+  
 * **Admin Control Center:** Administrators can audit all users, filter pending/rejected accounts, approve or reject registrations with SMTP email alerts, and inspect or update `arrival_time` and `flight_status` across booked flights.
 
 ---
