@@ -30,9 +30,9 @@ The system implements a complete role-based aviation booking workflow:
   
 * **JWT Authentication with Auto-Refresh:** Powered by `djangorestframework-simplejwt` with that transparently refreshes expired access tokens via `/api/auth/token/refresh/`.
   
-* **Live Flight Search via AviationStack ([APILayer AviationStack](https://apilayer.com/marketplace/aviationstack-api):** Integrates directly with the **APILayer AviationStack API** to fetch live/scheduled flight routes, airline names, flight codes, airport IATA codes, departure/arrival timestamps, and flight statuses.
+* **Live Flight Search via AviationStack ([APILayer](https://apilayer.com/marketplace/aviationstack-api)):** Integrates directly with the **APILayer AviationStack API** to fetch live/scheduled flight routes, airline names, flight codes, airport IATA codes, departure/arrival timestamps, and flight statuses.
   
-* **Mock Razorpay Payment Engine:** Simulates a complete 3-step payment gateway lifecycle (`create_order` $\rightarrow$ `pay` $\rightarrow$ cryptographic `verify` signature check) before persisting immutable flight snapshots (`BookedFlight`) and confirmed reservations (`Booking`).
+* **Mock Razorpay Payment Engine:** Simulates a **complete 3-step payment gateway** lifecycle (`create_order` $\rightarrow$ `pay` $\rightarrow$ cryptographic `verify` signature check) before persisting immutable flight snapshots (`BookedFlight`) and confirmed reservations (`Booking`).
   
 * **MyBookings & Ticket Cancellation:** Users can inspect every detail of their reservations—including payment receipts, gateway IDs, and flight schedules—and cancel confirmed tickets in real time.
   
@@ -58,12 +58,6 @@ In alignment with the assessment guidelines encouraging thoughtful enhancements 
 
 4. **Self-Service Ticket Cancellation in "MyBookings"**
    * Authenticated users can view all of their bookings in **MyBookings** (ordered newest first) and update a booking's status from `CONFIRMED` to `CANCELLED` via a dedicated `PATCH` endpoint restricted strictly to the `status` field.
-
-5. **Automated Email Notifications & SSL Certificate Handling**
-   * Approving a user account via the Admin panel dispatches an activation confirmation email via Django's SMTP backend (`send_mail`), configured with `certifi` (`SSL_CERT_FILE`) for reliable TLS verification on Windows/MSYS2 environments.
-
-6. **Seamless JWT Token Rotation & Interceptor**
-   * The React frontend automatically injects `Bearer <access_token>` into API calls and intercepts `401 Unauthorized` responses to exchange `refresh_token` at `/api/auth/token/refresh/` without interrupting the user's session.
 
 ---
 
