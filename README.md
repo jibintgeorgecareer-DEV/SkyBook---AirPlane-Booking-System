@@ -18,7 +18,7 @@
 7. [Installation & Project Setup Guide](#-installation--project-setup-guide)
 8. [Test Credentials](#-test-credentials)
 9. [RESTful API Documentation](#-restful-api-documentation)
-10. [Screenshots](#Screenshots)
+10. [Screenshots](#screenshots-10)
 
 ---
 
@@ -489,7 +489,7 @@ GET /api/flights/search/?from_airport=COK&to_airport=DEL&date=2026-12-15
 
 Google Gemini was utilized as a pair-programming assistant during the development of this project—specifically for UI styling (Login/Registration pages), drafting boilerplate code, troubleshooting environment/SSL issues, and structuring documentation. Third-party integrations (APILayer AviationStack), designes, reviewes, and verified manually.
 
-## Screenshots (9)
+## Screenshots (10)
 
 ### 1. Index Page
 ![Index Page](screenshots/index.png)
