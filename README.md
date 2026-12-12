@@ -30,7 +30,7 @@ The system implements a complete role-based aviation booking workflow:
   
 * **JWT Authentication with Auto-Refresh:** Powered by `djangorestframework-simplejwt` with that transparently refreshes expired access tokens via `/api/auth/token/refresh/`.
   
-* **Live Flight Search via AviationStack (APILayer):** Integrates directly with the **APILayer AviationStack API** to fetch live/scheduled flight routes, airline names, flight codes, airport IATA codes, departure/arrival timestamps, and flight statuses.
+* **Live Flight Search via AviationStack ([APILayer AviationStack](https://apilayer.com/marketplace/aviationstack-api):** Integrates directly with the **APILayer AviationStack API** to fetch live/scheduled flight routes, airline names, flight codes, airport IATA codes, departure/arrival timestamps, and flight statuses.
   
 * **Mock Razorpay Payment Engine:** Simulates a complete 3-step payment gateway lifecycle (`create_order` $\rightarrow$ `pay` $\rightarrow$ cryptographic `verify` signature check) before persisting immutable flight snapshots (`BookedFlight`) and confirmed reservations (`Booking`).
   
