@@ -64,18 +64,18 @@ In alignment with the assessment guidelines encouraging thoughtful enhancements 
 ## 🔄 System Workflow (End-to-End)
 
 ```text
-1. Registration & Approval
+1. Registration & Approval   | authentication & admin_panel
    User Registers (/api/auth/register/) ──► Account created (approval_status = PENDING)
    Admin Reviews (/api/admin/users/pending/) ──► Admin Approves (/api/admin/users/status/<id>)
    System Sends Activation Email (SMTP) ──► User Logs In (/api/auth/login/) ──► Receives JWT Pair
 
-2. Search & Mock Razorpay Checkout
+2. Search & Mock Razorpay Checkout  | flight_management & booking
    User Searches Flights (/api/flights/search/) ──► Fetches live data via APILayer AviationStack
    User Selects Flight & Seats ──► Clicks "Pay & Book" (/api/booking/book/)
    Backend runs razorpay.create_order() ──► razorpay.pay() ──► razorpay.verify()
    Signature Verified ──► Saves BookedFlight + Booking (status = CONFIRMED)
 
-3. Post-Booking & Admin Operations
+3. Post-Booking & Admin Operations   | admin_panel
    User Opens "MyBookings" ──► Views full ticket/payment receipt ──► Can Cancel (status = CANCELLED)
    Admin Opens Flights Panel (/api/admin/flights/) ──► Edits arrival_time & flight_status
 ```
@@ -90,7 +90,7 @@ In alignment with the assessment guidelines encouraging thoughtful enhancements 
 | **Frontend** | React (Vite), React Router DOM, Axios, JavaScript (ES6+), CSS3 |
 | **External API** | APILayer — AviationStack Flight Data API |
 | **Payment Simulation** | Custom Python Mock Razorpay Gateway (`create_order`, `pay`, `verify`) |
-| **Database** | SQLite3 (default development database, easily swappable to PostgreSQL) |
+| **Database** | SQLite3 (default development database) |
 
 ---
 
@@ -99,7 +99,7 @@ In alignment with the assessment guidelines encouraging thoughtful enhancements 
 ```text
 AirPlane/
 ├── BackEnd/
-│   ├── config/                 # Django settings, root URLs, WSGI/ASGI
+│   ├── config/                 # Django settings, root URLs
 │   ├── authentication/         # CustomUser model (approval_status, role), register, login, JWT
 │   ├── flight_management/      # AviationStack (APILayer) flight search & detail endpoints
 │   ├── booking/                # BookedFlight & Booking models, Mock Razorpay, MyBookings, cancel
@@ -145,9 +145,6 @@ EMAIL_HOST_PASSWORD=your-app-password
 DEFAULT_FROM_EMAIL=your-email@gmail.com
 ```
 
-> **Local Development Tip:** If you do not wish to configure live SMTP credentials during local testing, set `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend` in `settings.py` to print approval emails directly to the Django terminal.
-
----
 
 ## ⚙️ Installation & Project Setup Guide
 
@@ -216,61 +213,9 @@ The frontend application will run at: **`http://localhost:5173`** (or the port d
 
 | Role | Username | Password | Approval Status | Access |
 | :--- | :--- | :--- | :--- | :--- |
-| **Admin** | `admin` | `admin1234` | `APPROVED` | `/admin` (Approve users, edit flight status/arrival time) |
+| **Admin** | `Admin` | `Admin@1234` | `APPROVED` | `/admin` (Approve users, edit flight status/arrival time) |
 | **User** | `testuser` | `user1234` | `APPROVED` | `/user` (Search AviationStack flights, Mock Razorpay checkout, MyBookings) |
 
 ---
 
-## 📡 RESTful API Documentation
 
-All protected endpoints require the JWT Access Token in the request header:
-```http
-Authorization: Bearer <your_access_token>
-```
-
-### 1. Authentication Endpoints (`/api/auth/`)
-
-| Method | Endpoint | Access | Description | Request Body / Response |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register/` | Public | Registers a new user with `approval_status="PENDING"` | **Body:** `{ "username", "email", "password", "phone" }` |
-| `POST` | `/api/auth/login/` | Public | Authenticates an `APPROVED` user and returns JWT tokens | **Body:** `{ "username", "password" }`<br>**200:** `{ "access", "refresh", "user": { "id", "username", "role", ... } }` |
-| `POST` | `/api/auth/token/refresh/` | Public | Exchanges a valid refresh token for a new access token | **Body:** `{ "refresh": "<refresh_token>" }`<br>**200:** `{ "access": "<new_access_token>" }` |
-
----
-
-### 2. Flight Search Endpoints (`/api/flights/`)
-
-| Method | Endpoint | Access | Description | Query Params / Response |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/flights/search/` | Authenticated | Fetches live/scheduled flights from **APILayer AviationStack** | **Params:** `?from_airport=COK&to_airport=DXB&date=2026-12-15`<br>**200:** List of normalized flight objects with pricing & availability |
-| `GET` | `/api/flights/<id>/` | Authenticated | Retrieves detailed schedule & fare info for a selected flight | **200:** Full flight metadata |
-
----
-
-### 3. Booking & Mock Razorpay Endpoints (`/api/booking/`)
-
-| Method | Endpoint | Access | Description | Request Body / Response |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/booking/book/` | Authenticated | Runs `razorpay.create_order()`, `pay()`, and `verify()`, then creates `BookedFlight` + `Booking` | **Body:** `{ "flight_code", "airline_name", "from_airport", "to_airport", "departure_time", "arrival_time", "ticket_price", "seats_selected" }`<br>**201:** Serialized `Booking` with nested `flight`, `payment_id`, `signature` |
-| `GET` | `/api/booking/my-bookings/` | Authenticated | Lists all bookings belonging to the logged-in user (`MyBookings`) | **200:** `{ "bookings": [ { "id", "status", "seats_selected", "total_price", "payment_id", "signature", "flight": {...} } ] }` |
-| `PATCH` | `/api/booking/<int:pk>/status/` | Authenticated | Updates booking status to `CANCELLED` (user can only edit `status`) | **Body:** `{ "status": "CANCELLED" }`<br>**200:** `{ "Message": "Booking Updated!" }` |
-
----
-
-### 4. Admin Management Endpoints (`/api/admin/`)
-
-| Method | Endpoint | Access | Description | Request Body / Response |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/admin/users/all_users/` | Admin (`IsAdminRole`) | Lists all registered users (Admins & Users) | **200:** Array of user objects |
-| `GET` | `/api/admin/users/pending/` | Admin (`IsAdminRole`) | Lists users with `approval_status` in `["PENDING", "REJECTED"]` | **200:** Array of pending/rejected users |
-| `PATCH` | `/api/admin/users/status/<int:pk>` | Admin (`IsAdminRole`) | Updates `approval_status` (`APPROVED`, `REJECTED`, `PENDING`) & sends email if approved | **Body:** `{ "approval_status": "APPROVED" }`<br>**200:** `{ "Message": "User Status Updated", "data": {...} }` |
-| `GET` | `/api/admin/flights/` | Admin (`IsAdminRole`) | Lists all `BookedFlight` records in the system | **200:** `{ "bookings": [ ... ] }` |
-| `PATCH` | `/api/admin/flights/status/<int:pk>` | Admin (`IsAdminRole`) | Updates `arrival_time` and `flight_status` for a booked flight | **Body:** `{ "arrival_time": "2026-12-15T14:30:00Z", "status": "DELAYED" }`<br>**200:** `{ "message": "Booked flight updated.", "booking": {...} }` |
-
----
-
-## 📝 Notes for Evaluators (YUAI Soft Solutions Pvt. Ltd.)
-
-* **Security & Validation:** All booking endpoints isolate querysets by `user=request.user`, preventing users from viewing or modifying another user's tickets. Admin routes enforce custom role permissions (`IsAdminRole`) alongside `is_staff` checks.
-* **Resilient Payment Flow:** No `Booking` record is persisted unless the Mock Razorpay cryptographic signature verification (`razorpay.verify`) succeeds.
-* **Clean Separation of Concerns:** API communication is encapsulated in dedicated frontend service modules (`axiosInstance.js`, `flightApi.js`, `adminApi.js`), keeping React components modular and maintainable.
