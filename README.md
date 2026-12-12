@@ -18,7 +18,7 @@
 7. [Installation & Project Setup Guide](#-installation--project-setup-guide)
 8. [Test Credentials](#-test-credentials)
 9. [RESTful API Documentation](#-restful-api-documentation)
-10. [Screenshots](#-screenshots)
+10. [Screenshots](#screenshots)
 
 ---
 
@@ -44,10 +44,10 @@ The system implements a complete role-based aviation booking workflow:
 ## Demo Videos
 
 1. **End-to-End User Flow (Registration, Approval, Flight Search, Mock Razorpay Booking & Cancellation)**
-   * User view: `[screenshot/userview.mp4](screenshot/userview.mp4)`
+   * User view: `[screenshot/user.mp4](screenshot/user.mp4)`
 
 2. **Admin & System Management Flow (User Approval, Booked Flights & Status/Arrival Updates)**
-   * Admin view: `[screenshots/adminview.mp4](screenshots/adminview.mp4)`
+   * Admin view: `[screenshots/admin.mp4](screenshots/admin.mp4)`
 
 ---
 
