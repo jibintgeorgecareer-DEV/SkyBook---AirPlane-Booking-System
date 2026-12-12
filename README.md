@@ -26,9 +26,9 @@
 **SkyBook (AirBooking)** is a full-stack flight search, reservation, and administration platform built with **Django / Django REST Framework (DRF)** on the backend and **React (Vite + React Router)** on the frontend.
 
 The system implements a complete role-based aviation booking workflow:
-* **Custom User Model & Admin Approval Gate:** Newly registered users start with `approval_status = "PENDING"` and cannot access protected endpoints or sign in until an administrator reviews and approves their account (triggering an automated email notification).
+* **Custom User Model & Admin Approval Gate:** Newly registered users start with `approval_status = "PENDING"` and cannot access protected endpoints or sign in until an administrator reviews and approves their account (**triggering an automated email notification**).
   
-* **JWT Authentication with Auto-Refresh:** Powered by `djangorestframework-simplejwt` with an Axios request/response interceptor on the React frontend that transparently refreshes expired access tokens via `/api/auth/token/refresh/`.
+* **JWT Authentication with Auto-Refresh:** Powered by `djangorestframework-simplejwt` with that transparently refreshes expired access tokens via `/api/auth/token/refresh/`.
   
 * **Live Flight Search via AviationStack (APILayer):** Integrates directly with the **APILayer AviationStack API** to fetch live/scheduled flight routes, airline names, flight codes, airport IATA codes, departure/arrival timestamps, and flight statuses.
   
