@@ -3,7 +3,7 @@
 > **Technical Assessment Submission**  
 > **Company:** **YUAI Soft Solutions Pvt. Ltd.** (`yuaisoftsolutions@gmail.com`)  
 > **Role:** Full Stack Engineer (`React + Django / Django REST Framework`)  
-> **Submitted By:** Jibin *(Update with your full name & contact details before submission)*
+> **Submitted By:** Jibin T George | jibintgeorgecareer@gmail.com **
 
 ---
 
