@@ -218,4 +218,259 @@ The frontend application will run at: **`http://localhost:5173`** (or the port d
 
 ---
 
+# 📡 RESTful API Documentation
+
+**Base URL:** `http://127.0.0.1:8000`
+
+### Authentication Header
+For all **Authenticated** and **Admin** endpoints, pass the JWT access token in the request header:
+
+```http
+Authorization: Bearer <your_access_token>
+```
+
+---
+
+## 1. Authentication Endpoints
+
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register/` | Register a new user account (`approval_status` defaults to `PENDING`) | Public |
+| `POST` | `/api/auth/login/` | Authenticate an approved user and issue JWT `access` & `refresh` tokens | Public |
+| `POST` | `/api/auth/token/refresh/` | Generate a new JWT `access` token using a valid `refresh` token | Public |
+
+### `POST /api/auth/register/`
+* **Request Body:**
+```json
+{
+  "username": "johndoe",
+  "email": "john@example.com",
+  "password": "StrongPassword123",
+  "phone": "9876543210"
+}
+```
+* **Response (`201 Created`):**
+```json
+{
+  "message": "Registered! Waiting for admin approval."
+}
+```
+
+### `POST /api/auth/login/`
+* **Request Body:**
+```json
+{
+  "username": "johndoe",
+  "password": "StrongPassword123"
+}
+```
+* **Response (`200 OK`):**
+```json
+{
+  "access": "<jwt_access_token>",
+  "refresh": "<jwt_refresh_token>",
+  "user": {
+    "id": 2,
+    "username": "johndoe",
+    "role": "USER"
+  }
+}
+```
+
+### `POST /api/auth/token/refresh/`
+* **Request Body:**
+```json
+{
+  "refresh": "<jwt_refresh_token>"
+}
+```
+* **Response (`200 OK`):**
+```json
+{
+  "access": "<new_jwt_access_token>"
+}
+```
+
+---
+
+## 2. Admin Endpoints
+
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/admin/users/all_users/` | List all registered users (Admins & Users) | Admin |
+| `GET` | `/api/admin/users/pending/` | List users with `PENDING` or `REJECTED` approval status | Admin |
+| `PATCH` | `/api/admin/users/status/<id>` | Update user `approval_status` (`APPROVED`, `REJECTED`, `PENDING`) and trigger approval email | Admin |
+| `GET` | `/api/admin/flights/` | List all booked flights across the system | Admin |
+| `PATCH` | `/api/admin/status/<id>/` | Update a booked flight's `arrival_time` and `status` | Admin |
+
+### `PATCH /api/admin/users/status/<id>`
+* **Request Body:**
+```json
+{
+  "approval_status": "APPROVED"
+}
+```
+* **Response (`200 OK`):**
+```json
+{
+  "Message": "User Status Updated",
+  "data": {
+    "id": 2,
+    "username": "johndoe",
+    "email": "john@example.com",
+    "approval_status": "APPROVED"
+  }
+}
+```
+
+### `PATCH /api/admin/status/<id>/`
+* **Request Body:**
+```json
+{
+  "arrival_time": "2026-12-15T14:30:00Z",
+  "status": "DELAYED"
+}
+```
+* **Response (`200 OK`):**
+```json
+{
+  "message": "Booked flight updated.",
+  "booking": {
+    "id": 1,
+    "flight_code": "AI502",
+    "airline_name": "Air India",
+    "from_airport": "COK",
+    "to_airport": "DEL",
+    "arrival_time": "2026-12-15T14:30:00Z",
+    "flight_status": "DELAYED"
+  }
+}
+```
+
+---
+
+## 3. Flight Management Endpoints (APILayer — AviationStack)
+
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/flights/search/` | Fetch live/scheduled flights from APILayer AviationStack | Authenticated |
+
+### `GET /api/flights/search/`
+* **Query Parameters (Optional):**
+  * `from_airport` — Departure airport IATA code (e.g., `COK`)
+  * `to_airport` — Arrival airport IATA code (e.g., `DEL`)
+  * `date` — Flight date (`YYYY-MM-DD`)
+* **Example Request:**
+```http
+GET /api/flights/search/?from_airport=COK&to_airport=DEL&date=2026-12-15
+```
+* **Response (`200 OK`):**
+```json
+{
+  "flights": [
+    {
+      "flight_code": "6E214",
+      "airline_name": "IndiGo",
+      "from_airport": "COK",
+      "from_airport_name": "Cochin International Airport",
+      "departure_time": "2026-12-15T08:30:00+00:00",
+      "to_airport": "DEL",
+      "to_airport_name": "Indira Gandhi International Airport",
+      "arrival_time": "2026-12-15T11:45:00+00:00",
+      "flight_status": "scheduled",
+      "available_seats": 48,
+      "ticket_price": "5400.00"
+    }
+  ]
+}
+```
+
+---
+
+## 4. Booking & Mock Razorpay Payment Endpoints
+
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/booking/book/` | Create Razorpay mock order, verify payment signature, and book selected flight | Authenticated |
+| `GET` | `/api/booking/mybookings/` | Retrieve all bookings and nested flight details for the logged-in user | Authenticated |
+| `PATCH` | `/api/booking/updatebooking/<id>/` | Cancel a confirmed booking (`status` updated to `CANCELLED`) | Authenticated |
+
+### `POST /api/booking/book/`
+* **Request Body:**
+```json
+{
+  "flight_code": "6E214",
+  "airline_name": "IndiGo",
+  "from_airport": "COK",
+  "from_airport_name": "Cochin International Airport",
+  "departure_time": "2026-12-15T08:30:00+00:00",
+  "to_airport": "DEL",
+  "to_airport_name": "Indira Gandhi International Airport",
+  "arrival_time": "2026-12-15T11:45:00+00:00",
+  "flight_status": "scheduled",
+  "available_seats_at_search": 48,
+  "ticket_price": "5400.00",
+  "seats_selected": 2
+}
+```
+* **Response (`201 Created`):**
+```json
+{
+  "id": 1,
+  "user": 2,
+  "flight": {
+    "id": 1,
+    "flight_code": "6E214",
+    "airline_name": "IndiGo",
+    "from_airport": "COK",
+    "to_airport": "DEL",
+    "ticket_price": "5400.00",
+    "gateway_id": "order_mock_987654"
+  },
+  "seats_selected": 2,
+  "unit_price": "5400.00",
+  "total_price": "10800.00",
+  "status": "CONFIRMED",
+  "payment_id": "pay_mock_123456",
+  "signature": "<verified_hmac_signature>",
+  "booked_at": "2026-12-12T10:15:00Z"
+}
+```
+
+### `GET /api/booking/mybookings/`
+* **Response (`200 OK`):**
+```json
+{
+  "bookings": [
+    {
+      "id": 1,
+      "user": 2,
+      "flight": {
+        "id": 1,
+        "flight_code": "6E214",
+        "airline_name": "IndiGo",
+        "from_airport": "COK",
+        "to_airport": "DEL",
+        "flight_status": "scheduled",
+        "gateway_id": "order_mock_987654"
+      },
+      "seats_selected": 2,
+      "unit_price": "5400.00",
+      "total_price": "10800.00",
+      "status": "CONFIRMED",
+      "payment_id": "pay_mock_123456",
+      "signature": "<verified_hmac_signature>",
+      "booked_at": "2026-12-12T10:15:00Z"
+    }
+  ]
+}
+```
+
+### `PATCH /api/booking/updatebooking/<id>/`
+* **Response (`200 OK`):**
+```json
+{
+  "Message": "Booking Updated!"
+}
+```
 
