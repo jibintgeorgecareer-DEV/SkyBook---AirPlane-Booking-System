@@ -28,7 +28,7 @@ DEBUG = True
 #---------------------------------------------------------------
 # used to store API key of https://app.apilayer.com/
 
-AVIATIONSTACK_API_KEY = "44b14f32aab01e304c3e5ff5692cf9ae"
+AVIATIONSTACK_API_KEY = "Secretkey"
 #---------------------------------------------------------------
 
 ALLOWED_HOSTS = []
