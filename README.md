@@ -1,10 +1,5 @@
 # ✈️ SkyBook (AirBooking) — Full Stack Flight Booking Platform
 
-> **Technical Assessment Submission**  
-> **Company:** **YUAI Soft Solutions Pvt. Ltd.** (`yuaisoftsolutions@gmail.com`)  
-> **Role:** Full Stack Engineer (`React + Django / Django REST Framework`)  
-> **Submitted By:** Jibin T George | jibintgeorgecareer@gmail.com 
-
 ---
 
 ## 📋 Table of Contents
